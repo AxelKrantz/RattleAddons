@@ -1,0 +1,1 @@
+../../../../tree-sitter-rattle/queries/injections.scm

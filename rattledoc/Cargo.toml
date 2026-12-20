@@ -1,0 +1,16 @@
+[package]
+name = "rattledoc"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Static HTML documentation for Rattle crates"
+publish = false
+
+[dependencies]
+tree-sitter = "0.27"
+tree-sitter-language = "0.1"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+serde_json = "1"
+
+[build-dependencies]
+cc = "1"

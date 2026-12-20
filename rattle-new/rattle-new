@@ -1,0 +1,130 @@
+#!/bin/bash
+# Creates a new Rattle project: a Bazel module that uses Rattle's rules, laid out like
+# rattle/tests/outside upstream.
+#
+#   rattle-new [--lib] [--rattle PATH] NAME
+#
+# PATH is the `rattle` folder of a Rattle checkout (the one holding MODULE.bazel and bootstrap.sh).
+# Without --rattle it is $RATTLE_HOME, or must be given.
+set -euo pipefail
+
+usage() { echo "usage: rattle-new [--lib] [--rattle PATH] NAME" >&2; exit 2; }
+
+kind=bin
+rattle=${RATTLE_HOME:-}
+name=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --lib) kind=lib ;;
+    --rattle) [ $# -ge 2 ] || usage; rattle=$2; shift ;;
+    -h|--help) usage ;;
+    -*) usage ;;
+    *) [ -z "$name" ] || usage; name=$1 ;;
+  esac
+  shift
+done
+[ -n "$name" ] || usage
+[[ $name =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "rattle-new: NAME must be a crate name: lower case, digits and _" >&2; exit 2; }
+[ -n "$rattle" ] || { echo "rattle-new: give --rattle PATH or set RATTLE_HOME" >&2; exit 2; }
+[ -f "$rattle/MODULE.bazel" ] || { echo "rattle-new: $rattle has no MODULE.bazel; point at the rattle/ folder of a checkout" >&2; exit 2; }
+[ ! -e "$name" ] || { echo "rattle-new: $name already exists" >&2; exit 1; }
+
+rattle=$(cd "$rattle" && pwd)
+bazel_version=$(cat "$rattle/tests/outside/.bazelversion" 2>/dev/null || echo 9.3.1)
+
+mkdir -p "$name/src"
+cd "$name"
+
+echo "$bazel_version" > .bazelversion
+printf '/bazel-*\n/MODULE.bazel.lock\n' > .gitignore
+
+cat > .bazelrc <<RC
+# This takes your options for Rattle's folder.
+try-import $rattle/user.bazelrc
+RC
+
+cat > MODULE.bazel <<MOD
+module(name = "$name")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "$rattle",  # .bazelrc has this path too.
+)
+MOD
+
+if [ "$kind" = bin ]; then
+  cat > BUILD.bazel <<BUILD
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "$name",
+    deps = ["@rattle//library/std"],
+)
+BUILD
+  cat > src/main.rt <<'RT'
+#![dialect(Rust)]
+
+// The Rust dialect: Rattle proves this safe with no contracts. Overflows and
+// out of bounds indices panic. See docs/GUIDE.md upstream for plain Rattle.
+
+fn greeting(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+
+fn main() {
+    println!("{}", greeting("Rattle"));
+}
+RT
+  run="bazel run :$name"
+else
+  cat > BUILD.bazel <<BUILD
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "$name",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "${name}_test",
+    size = "small",
+    crate = ":$name",
+)
+BUILD
+  cat > src/lib.rt <<'RT'
+#![dialect(Rust)]
+
+// The Rust dialect: Rattle proves this safe with no contracts.
+
+pub fn clamp(x: i64, low: i64, high: i64) -> i64 {
+    if x < low {
+        low
+    } else if x > high {
+        high
+    } else {
+        x
+    }
+}
+
+#[test]
+fn clamps() {
+    assert!(clamp(5, 0, 3) == 3);
+    assert!(clamp(-1, 0, 3) == 0);
+    assert!(clamp(2, 0, 3) == 2);
+}
+RT
+  run="bazel test :${name}_test"
+fi
+
+cat > README.md <<README
+# $name
+
+A Rattle project. Building it also verifies it.
+
+\`\`\`sh
+$run
+\`\`\`
+README
+
+echo "Created $kind project $name. Next: cd $name && $run"

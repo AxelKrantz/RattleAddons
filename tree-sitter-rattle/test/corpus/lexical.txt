@@ -1,0 +1,165 @@
+============================================================
+Numbers, characters and strings
+============================================================
+
+fn f() {
+    let a = 1.;
+    let b = 1..2;
+    let c = 1.max(2);
+    let d = t.0.1;
+    let e = 1e-3 + 1.5e10f64 + 0xffu8 + 1_000u32;
+    let g = 'a' + '\n' + '\u{1F600}' + b'x';
+    let h = "a /* not a comment */ \" b";
+    let i = r#"raw "quoted""#;
+    let j = br"bytes" + b"x" + c"y" + cr"z";
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (float_literal))
+      (let_declaration
+        (identifier)
+        (range_expression
+          (integer_literal)
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (call_expression
+          (field_expression
+            (integer_literal)
+            (field_identifier))
+          (arguments
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (field_expression
+          (field_expression
+            (identifier)
+            (integer_literal))
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (float_literal)
+              (float_literal))
+            (integer_literal))
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (char_literal)
+              (char_literal))
+            (char_literal))
+          (char_literal)))
+      (let_declaration
+        (identifier)
+        (string_literal
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (let_declaration
+        (identifier)
+        (raw_string_literal))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (raw_string_literal)
+              (string_literal
+                (string_content)))
+            (string_literal
+              (string_content)))
+          (raw_string_literal))))))
+
+============================================================
+Contextual words stay names
+============================================================
+
+fn f(pin: u8, level: u8) {
+    let spec = 1;
+    safe.len();
+    pin(x);
+    let y = level + logic + raw + prove;
+    always = 2;
+    macro_rules.x();
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (block
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (arguments)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (identifier))
+          (identifier)))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (arguments))))))
+
+============================================================
+Comments
+============================================================
+
+/* a /* nested */ comment */
+/// A doc comment
+//! An inner doc comment
+fn f() {} // trailing
+
+------------------------------------------------------------
+
+(source_file
+  (block_comment)
+  (line_comment)
+  (line_comment)
+  (function_item
+    (identifier)
+    (parameters)
+    (block))
+  (line_comment))

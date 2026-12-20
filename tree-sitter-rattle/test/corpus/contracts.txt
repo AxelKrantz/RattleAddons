@@ -1,0 +1,255 @@
+============================================================
+Clauses of each kind
+============================================================
+
+pub fn halves(n: u8) -> (u8, u8)
+    requires small { n < 100 }
+    ensures sum { result.0 + result.1 ≡ n }
+    ghost limit: { ℕ }
+    total_if { forever ≡ false }
+    panics_only_if { ⊥ }
+    canceled { n.new ≡ n.old }
+    always io { specs.Own (λ calls. length calls ≤ 1) io.log }
+    requires* { specs.bytes_at place size }
+    spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+    for "label" { ⊤ }
+{
+    (n / 2, n - n / 2)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (visibility_modifier)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (tuple_type
+      (type_identifier)
+      (type_identifier))
+    (contract_clause
+      (identifier)
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (identifier)
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (identifier)
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (identifier)
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (string_literal
+        (string_content))
+      (antt_block
+        (antt_text)))
+    (block
+      (tuple_expression
+        (binary_expression
+          (identifier)
+          (integer_literal))
+        (binary_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (integer_literal)))))))
+
+============================================================
+AnTT text ends where AnTT ends it
+============================================================
+
+fn f()
+    ensures { a -- a } in a comment
+      ≡ b }
+    ensures { "a } in a string" ≡ {- a } {- nested -} -} c }
+    ensures { «a}» ≡ b'}' ≡ x.b'y }
+    ensures {
+        multi
+        line { nested }
+    }
+;
+
+------------------------------------------------------------
+
+(source_file
+  (function_signature_item
+    (identifier)
+    (parameters)
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))
+    (contract_clause
+      (antt_block
+        (antt_text)))))
+
+============================================================
+Ghost blocks, items and fields
+============================================================
+
+ghost { from Prim.Native.Nat use suc, ◌<◌ };
+
+pub struct Small {
+    value: u8,
+    pub ghost is_small: { IsSmall value },
+}
+
+pub trait Score {
+    ghost { use Rattle.imports.specs.Sizes as sizes };
+    ghost value: { Self → ℕ };
+    ghost size: { ℕ } = { sizes.limit };
+
+    fn score(&self) -> u8
+        ensures { result ≡ value self.now };
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+}
+
+------------------------------------------------------------
+
+(source_file
+  (ghost_block
+    (antt_block
+      (antt_text)))
+  (struct_item
+    (visibility_modifier)
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (field_identifier)
+        (type_identifier))
+      (ghost_field_declaration
+        (visibility_modifier)
+        (field_identifier)
+        (antt_block
+          (antt_text)))))
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (declaration_list
+      (ghost_block
+        (antt_block
+          (antt_text)))
+      (ghost_item
+        (identifier)
+        (antt_block
+          (antt_text)))
+      (ghost_item
+        (identifier)
+        (antt_block
+          (antt_text))
+        (antt_block
+          (antt_text)))
+      (function_signature_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (type_identifier)
+        (contract_clause
+          (antt_block
+            (antt_text))))))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (ghost_item
+        (identifier)
+        (antt_block
+          (antt_text))))))
+
+============================================================
+Clauses on closures and async blocks, and prove!
+============================================================
+
+fn f() {
+    let next = |n: u8| -> u8
+        requires { n < 9 }
+        ensures { result ≡ n + 1 }
+    { n + 1 };
+    let g = |it| panics_only_if { ⊤ } { check(it) };
+    let h = async move ensures { ⊤ } { 1 };
+    prove! { IsSmall n };
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)
+              (type_identifier)))
+          (type_identifier)
+          (contract_clause
+            (antt_block
+              (antt_text)))
+          (contract_clause
+            (antt_block
+              (antt_text)))
+          (block
+            (binary_expression
+              (identifier)
+              (integer_literal)))))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)))
+          (contract_clause
+            (antt_block
+              (antt_text)))
+          (block
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier))))))
+      (let_declaration
+        (identifier)
+        (async_block
+          (contract_clause
+            (antt_block
+              (antt_text)))
+          (block
+            (integer_literal))))
+      (expression_statement
+        (prove_expression
+          (antt_block
+            (antt_text)))))))

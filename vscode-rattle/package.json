@@ -1,0 +1,100 @@
+{
+  "name": "rattle-lang",
+  "displayName": "Rattle",
+  "description": "Unofficial. Syntax highlighting, snippets and editing support for Rattle (.rt), with AnTT (.antt) and the AnTT text of contracts. Outline, go-to-definition, hover with contracts and syntax errors through rattle-lsp, if it is installed.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AxelKrantz/RattleAddons.git",
+    "directory": "vscode-rattle"
+  },
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "rattle",
+    "antt",
+    "verification",
+    "proof"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:rattle"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rattle",
+        "aliases": [
+          "Rattle",
+          "rattle"
+        ],
+        "extensions": [
+          ".rt"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "antt",
+        "aliases": [
+          "AnTT",
+          "antt"
+        ],
+        "extensions": [
+          ".antt"
+        ],
+        "configuration": "./antt-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rattle",
+        "scopeName": "source.rattle",
+        "path": "./syntaxes/rattle.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.antt": "antt"
+        }
+      },
+      {
+        "language": "antt",
+        "scopeName": "source.antt",
+        "path": "./syntaxes/antt.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "rattle",
+        "path": "./snippets/rattle.json"
+      }
+    ],
+    "configuration": {
+      "title": "Rattle",
+      "properties": {
+        "rattle.server.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `rattle-lsp` binary. When empty, `rattle-lsp` is looked up on `PATH`. Without it the extension still highlights. Takes effect after a reload."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node scripts/test-grammar.mjs && node scripts/test-extension.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

@@ -1,0 +1,34 @@
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1d1d1f; background: #fff; }
+header { position: sticky; top: 0; display: flex; gap: 1em; align-items: center; padding: .5em 1.5em; background: #f4f4f6; border-bottom: 1px solid #ddd; z-index: 1; }
+header a { font-weight: 600; color: inherit; text-decoration: none; }
+#search { flex: 1; max-width: 40em; padding: .35em .6em; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+#results { position: fixed; top: 3em; left: 1.5em; right: 1.5em; max-width: 60em; max-height: 70vh; overflow: auto; background: #fff; border: 1px solid #bbb; box-shadow: 0 4px 16px #0002; z-index: 2; }
+#results a { display: block; padding: .3em .8em; color: inherit; text-decoration: none; border-bottom: 1px solid #eee; }
+#results a:hover, #results a.sel { background: #eef3ff; }
+#results .k { display: inline-block; min-width: 4em; color: #777; font-size: .85em; }
+#results .d { color: #666; font-size: .85em; margin-left: .5em; }
+main { max-width: 60em; padding: 1em 1.5em 4em; }
+h1 .path a { color: inherit; text-decoration: none; }
+h2 { border-bottom: 1px solid #ddd; margin-top: 2em; }
+h3 { margin: 0; font-family: ui-monospace, monospace; font-size: 1em; }
+h3 a { color: inherit; text-decoration: none; }
+a.src { float: right; font: normal .8em system-ui, sans-serif; color: #888; }
+.kind { color: #888; font-weight: normal; }
+.item { margin: 1.5em 0; padding-top: .5em; border-top: 1px solid #eee; }
+.members { margin-left: 1.5em; }
+.members .item { border-top: 1px dashed #eee; }
+pre { background: #f6f6f8; padding: .6em .8em; overflow-x: auto; border-radius: 4px; font: 13px/1.45 ui-monospace, monospace; }
+code { font-family: ui-monospace, monospace; font-size: .92em; }
+.attr { color: #888; }
+.contract { border-left: 3px solid #6a5acd; padding-left: .8em; margin: .5em 0; }
+.contract h4 { margin: 0; font-size: .8em; text-transform: uppercase; letter-spacing: .05em; color: #6a5acd; }
+.contract pre { background: #f3f1fc; }
+.origin, .hidden { color: #888; font-size: .85em; margin: .2em 0; }
+table.toc { border-collapse: collapse; }
+table.toc td { padding: .15em 1em .15em 0; vertical-align: top; }
+table.toc td:first-child { font-family: ui-monospace, monospace; white-space: nowrap; }
+pre.source { padding: 0; background: none; }
+.line { display: block; }
+.line.hl, .line:target { background: #fff6c8; }
+.ln { display: inline-block; width: 4em; padding-right: 1em; text-align: right; color: #aaa; text-decoration: none; user-select: none; }
+[id] { scroll-margin-top: 4em; }

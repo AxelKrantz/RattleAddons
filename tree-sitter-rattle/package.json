@@ -1,0 +1,31 @@
+{
+  "name": "tree-sitter-rattle",
+  "version": "0.1.0",
+  "description": "Unofficial Rattle grammar for tree-sitter",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AxelKrantz/RattleAddons.git",
+    "directory": "tree-sitter-rattle"
+  },
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test",
+    "corpus": "scripts/corpus.sh"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.27.3"
+  },
+  "keywords": [
+    "tree-sitter",
+    "parser",
+    "rattle"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "src",
+    "queries"
+  ]
+}

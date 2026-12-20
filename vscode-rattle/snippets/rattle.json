@@ -1,0 +1,245 @@
+{
+  "fn with contract": {
+    "prefix": "fnc",
+    "description": "A function with a requires and an ensures clause",
+    "body": [
+      "fn ${1:name}(${2:x}: ${3:u8}) -> ${4:u8}",
+      "    requires { ${5:x < 255} }",
+      "    ensures { ${6:result ≡ x + 1} }",
+      "{",
+      "    ${0:x + 1}",
+      "}"
+    ]
+  },
+  "total fn": {
+    "prefix": "tfn",
+    "description": "A #[total] function: it doesn't panic, and it ends",
+    "body": [
+      "#[total]",
+      "${1:pub }fn ${2:name}(${3:items: &[u32]}) -> ${4:usize}",
+      "    ensures { ${5:result ≡ specs.${2:name} items.now} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  },
+  "never_panics fn": {
+    "prefix": "npfn",
+    "description": "A #[never_panics] function",
+    "body": [
+      "#[never_panics]",
+      "${1:pub }fn ${2:name}(${3}) -> ${4:u8} {",
+      "    $0",
+      "}"
+    ]
+  },
+  "requires": {
+    "prefix": "req",
+    "description": "A requires clause, with an optional name",
+    "body": ["requires ${1:name }{ ${0:⊤} }"]
+  },
+  "ensures": {
+    "prefix": "ens",
+    "description": "An ensures clause, with an optional name",
+    "body": ["ensures ${1:name }{ ${0:result ≡ ?} }"]
+  },
+  "ensures with mut": {
+    "prefix": "ensmut",
+    "description": "An ensures clause on a &mut parameter's old and new values",
+    "body": ["ensures { ${1:self}.new ≡ ${1:self}.old ${0:++ [ value ]} }"]
+  },
+  "struct": {
+    "prefix": "struct",
+    "description": "A struct that can be dropped",
+    "body": [
+      "#[derive(Drop)]",
+      "${1:pub }struct ${2:Name} {",
+      "    ${3:field}: ${4:u8},",
+      "}"
+    ]
+  },
+  "struct with invariant": {
+    "prefix": "structinv",
+    "description": "A struct with a ghost field that states its invariant",
+    "body": [
+      "#[derive(Drop)]",
+      "${1:pub }struct ${2:Even} {",
+      "    ${3:n}: ${4:u8},",
+      "    ghost ${5:even}: { ${6:$3 % 2 ≡ 0} },",
+      "}"
+    ]
+  },
+  "enum": {
+    "prefix": "enum",
+    "description": "An enum that can be dropped",
+    "body": [
+      "#[derive(Drop)]",
+      "${1:pub }enum ${2:Name} {",
+      "    ${3:First},",
+      "    ${4:Second}(${5:u8}),",
+      "}"
+    ]
+  },
+  "impl": {
+    "prefix": "impl",
+    "description": "An impl block",
+    "body": [
+      "impl ${1:Name} {",
+      "    #[total]",
+      "    pub fn ${2:new}() -> ${1:Name}",
+      "        ensures { ${3:result ≡ ?} }",
+      "    {",
+      "        $0",
+      "    }",
+      "}"
+    ]
+  },
+  "impl trait": {
+    "prefix": "impltrait",
+    "description": "An impl of a trait for a type",
+    "body": [
+      "impl ${1:Trait} for ${2:Type} {",
+      "    $0",
+      "}"
+    ]
+  },
+  "impl Model": {
+    "prefix": "model",
+    "description": "What clauses see of a type",
+    "body": [
+      "impl Model for ${1:Name} {",
+      "    ghost Value = { ${2:ℕ} };",
+      "    ghost ${1:Name} = { ${3:λ n. n} };",
+      "}"
+    ]
+  },
+  "trait": {
+    "prefix": "trait",
+    "description": "A trait with a ghost member that its clauses name",
+    "body": [
+      "pub trait ${1:Score} {",
+      "    ghost ${2:value}: { ${3:Self → ℕ} };",
+      "",
+      "    fn ${4:score}(&self) -> ${5:u8}",
+      "        ensures { ${6:result ≡ $2 self.now} };",
+      "}"
+    ]
+  },
+  "test fn": {
+    "prefix": "test",
+    "description": "A test function",
+    "body": [
+      "#[test]",
+      "fn ${1:name}() {",
+      "    ${0:assert_eq!(1 + 1, 2);}",
+      "}"
+    ]
+  },
+  "test fn with status": {
+    "prefix": "testc",
+    "description": "A test that returns a status and proves it",
+    "body": [
+      "#[test]",
+      "fn ${1:name}() -> u8",
+      "    ensures { result ≡ ${2:0} }",
+      "{",
+      "    ${0:0}",
+      "}"
+    ]
+  },
+  "main": {
+    "prefix": "main",
+    "description": "A main that returns its exit status",
+    "body": [
+      "fn main() -> u8",
+      "    ensures { result ≡ ${1:0} }",
+      "{",
+      "    ${0:0}",
+      "}"
+    ]
+  },
+  "unconfined main": {
+    "prefix": "mainio",
+    "description": "A main that may print, and so promises nothing",
+    "body": [
+      "#[unconfined]",
+      "fn main() {",
+      "    ${0:println!(\"hello\");}",
+      "}"
+    ]
+  },
+  "ghost import": {
+    "prefix": "ghostuse",
+    "description": "Bring AnTT names into this file's clauses",
+    "body": ["ghost { from ${1:native.List} use ${0:length} };"]
+  },
+  "ghost parameter": {
+    "prefix": "ghostparam",
+    "description": "A parameter or member that only clauses see",
+    "body": ["ghost ${1:limit}: { ${0:ℕ} }"]
+  },
+  "prove": {
+    "prefix": "prove",
+    "description": "State a fact once, for later goals (known.prove)",
+    "body": ["prove! { ${0:left + right < 256} };"]
+  },
+  "total_if": {
+    "prefix": "totalif",
+    "description": "It ends if this holds",
+    "body": ["total_if { ${0:⊤} }"]
+  },
+  "panics_only_if": {
+    "prefix": "panicsif",
+    "description": "If it panics, this holds",
+    "body": ["panics_only_if { ${0:⊥} }"]
+  },
+  "io clauses": {
+    "prefix": "io",
+    "description": "Clauses about a function's system calls",
+    "body": [
+      "requires io { ${1:io.old ≡ []} }",
+      "always io { ${2:specs.Own specs.${3:Copying} io.log} }",
+      "ensures io { ${0:length io.new ≡ 1} }"
+    ]
+  },
+  "closure with contract": {
+    "prefix": "closurec",
+    "description": "A closure with clauses; its body is a block",
+    "body": [
+      "let ${1:next} = |${2:n}: ${3:u8}| -> ${4:u8}",
+      "    requires { ${5:$2 < 9} }",
+      "    ensures { ${6:result ≡ $2 + 1} }",
+      "{ ${0:$2 + 1} };"
+    ]
+  },
+  "for loop": {
+    "prefix": "for",
+    "description": "A loop over a slice; its invariant goes in proofs/Invariants.antt as loop-x",
+    "body": [
+      "for ${1:&x} in ${2:items} {",
+      "    $0",
+      "}"
+    ]
+  },
+  "while loop": {
+    "prefix": "while",
+    "description": "A while loop; total code needs loop-i-measure in proofs/Invariants.antt",
+    "body": [
+      "let mut ${1:i} = 0;",
+      "while ${1:i} < ${2:items}.len() {",
+      "    $0",
+      "    ${1:i} += 1;",
+      "}"
+    ]
+  },
+  "dialect Rust": {
+    "prefix": "dialect",
+    "description": "This module is in the Rust dialect: overflow and bad indices panic",
+    "body": ["#![dialect(Rust)]"]
+  },
+  "targets": {
+    "prefix": "targets",
+    "description": "The targets that this crate supports",
+    "body": ["#![targets(\"${1:x86_64-linux}\")]"]
+  }
+}

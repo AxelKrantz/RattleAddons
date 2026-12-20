@@ -1,0 +1,87 @@
+//! A small crate for rattledoc's tests.
+//!
+//! It has **every kind** of item.
+
+#![total]
+
+/// Outer docs of shapes.
+pub mod shapes;
+mod hidden;
+
+/// The larger of two bytes.
+///
+/// Ties give `x`.
+#[inline]
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+/// Divides, and panics on zero.
+pub fn div(x: u8, y: u8) -> u8
+    requires* nonzero { y ≠ 0 }
+    total_if { y ≠ 0 }
+    panics_only_if { y ≡ 0 }
+{
+    fn local_helper() {}
+    x / y
+}
+
+/// Not public, so not shown.
+fn secret() {}
+
+pub(crate) fn crate_only() {}
+
+/// A score.
+pub trait Score {
+    ghost value: { Self → ℕ };
+
+    /// The score as a byte.
+    fn score(&self) -> u8
+        ensures { result ≡ value self.now };
+}
+
+/// A count that stays even.
+pub struct Tally {
+    /// How many.
+    pub count: u8,
+    hidden: u8,
+    ghost even: { count % 2 ≡ 0 },
+}
+
+impl Tally {
+    /// Makes one.
+    pub fn new() -> Tally
+        ensures { result.count ≡ 0 }
+    {
+        Tally { count: 0, hidden: 0 }
+    }
+
+    fn internal(&self) {}
+}
+
+impl Score for Tally {
+    fn score(&self) -> u8 {
+        self.count
+    }
+}
+
+/// A colour.
+pub enum Colour {
+    /// Like the sky.
+    Blue,
+    Red(u8),
+}
+
+/// Exported, so it goes on the crate page.
+#[macro_export]
+macro_rules! twice {
+    ($e:expr) => { $e + $e };
+}
+
+pub const LIMIT: u8 = 200;
+pub static NAME: &str = "demo";
+pub type Byte = u8;
+pub use shapes::Square;

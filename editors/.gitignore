@@ -1,0 +1,5 @@
+build/
+zed/target/
+zed/grammars/
+zed/extension.wasm
+zed/Cargo.lock

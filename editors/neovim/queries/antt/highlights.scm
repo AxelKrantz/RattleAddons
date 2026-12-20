@@ -1,0 +1,1 @@
+../../../build/tree-sitter-antt/queries/highlights.scm

@@ -1,0 +1,13 @@
+Rattle for VS Code
+
+syntaxes/antt.tmLanguage.json is an unmodified copy of antt/editors/antt.tmLanguage.json from
+Rattle (https://github.com/anthropics/rattle, commit 3237c14), Copyright 2026 Anthropic PBC,
+licensed under the Apache License, Version 2.0. Its NOTICE reads:
+
+  Rattle
+  Copyright 2026 Anthropic PBC
+
+  This product includes software developed at Anthropic PBC.
+
+The Rattle grammar's rules follow that repository's lexer (rattle/compiler/syntax). LICENSE is
+the Apache License, Version 2.0, copied from the same repository.

@@ -1,0 +1,9 @@
+# Only for testing the behaviour with rustc; Rattle builds this crate with BUILD.bazel.
+[package]
+name = "hash"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"

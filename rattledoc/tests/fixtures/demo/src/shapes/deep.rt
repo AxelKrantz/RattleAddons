@@ -1,0 +1,2 @@
+/// Written in a private module.
+pub fn from_deep() {}

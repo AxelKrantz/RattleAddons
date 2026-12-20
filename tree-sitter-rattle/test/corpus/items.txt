@@ -1,0 +1,429 @@
+============================================================
+Modifiers and visibility
+============================================================
+
+#![targets("x86_64-linux")]
+
+pub(crate) safe fn a() {}
+asm fn b() {}
+pub final const unsafe fn c() {}
+unsafe extern "C" {
+    safe fn d();
+    static mut E: u8;
+}
+extern "C" fn e() {}
+extern crate core as other;
+pub(in crate::m) static F: u8 = 1;
+const _: () = ();
+
+------------------------------------------------------------
+
+(source_file
+  (inner_attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (string_literal
+          (string_content)))))
+  (function_item
+    (visibility_modifier
+      (crate))
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (function_item
+    (visibility_modifier)
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    (declaration_list
+      (function_signature_item
+        (function_modifiers)
+        (identifier)
+        (parameters))
+      (static_item
+        (mutable_specifier)
+        (identifier)
+        (type_identifier))))
+  (function_item
+    (function_modifiers
+      (extern_modifier
+        (string_literal
+          (string_content))))
+    (identifier)
+    (parameters)
+    (block))
+  (extern_crate_declaration
+    (crate)
+    (identifier)
+    (identifier))
+  (static_item
+    (visibility_modifier
+      (scoped_identifier
+        (crate)
+        (identifier)))
+    (identifier)
+    (type_identifier)
+    (integer_literal))
+  (const_item
+    (unit_type)
+    (unit_expression)))
+
+============================================================
+Generics, levels and where clauses
+============================================================
+
+pub fn call<level m, 'a, const N: usize, F: Fn<m>(u8) -> u8 + Drop, T = u8>(step: &F) -> u8
+where
+    T: Clone,
+    for<'b> &'b T: Copy,
+    m >= 1,
+{
+    step(1)
+}
+
+fn g<level L>() logic L {}
+
+fn h() -> impl Fn(u8) + use<'a, T> {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (visibility_modifier)
+    (identifier)
+    (type_parameters
+      (level_parameter
+        (identifier))
+      (lifetime_parameter
+        (lifetime))
+      (const_parameter
+        (identifier)
+        (type_identifier))
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (function_type
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (parameters
+              (type_identifier))
+            (type_identifier))
+          (type_identifier)))
+      (type_parameter
+        (type_identifier)
+        (type_identifier)))
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (type_identifier))))
+    (type_identifier)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)))
+      (where_predicate
+        (for_lifetimes
+          (lifetime))
+        (reference_type
+          (lifetime)
+          (type_identifier))
+        (trait_bounds
+          (type_identifier)))
+      (where_predicate
+        (level_predicate
+          (identifier)
+          (integer_literal))))
+    (block
+      (call_expression
+        (identifier)
+        (arguments
+          (integer_literal)))))
+  (function_item
+    (identifier)
+    (type_parameters
+      (level_parameter
+        (identifier)))
+    (parameters)
+    (where_clause
+      (logic_predicate
+        (identifier)))
+    (block))
+  (function_item
+    (identifier)
+    (parameters)
+    (bounded_type
+      (abstract_type
+        (function_type
+          (type_identifier)
+          (parameters
+            (type_identifier))))
+      (use_bounds
+        (lifetime)
+        (identifier)))
+    (block)))
+
+============================================================
+Impls, traits and enums
+============================================================
+
+impl<T> Show for Vec<T> as ShowVec where T: Show {
+    type Out = u8;
+    fn show(&self) {}
+}
+
+impl !Send for Raw {}
+
+pub unsafe trait Order: Eq + PartialOrd<Self> {
+    const LIMIT: u8;
+    fn cmp(&self, other: &Self) -> Ordering;
+}
+
+#[derive(Drop)]
+pub enum Light {
+    Red,
+    Green = 2,
+    Blue(u8, pub u16),
+    Other { level: u8 },
+}
+
+struct Pair(pub u8, pin Box<u8>) where u8: Copy;
+struct Unit;
+struct Pinned { pin inner: u8, pin: u8 }
+type Alias<T>: Clone = Vec<T>;
+
+------------------------------------------------------------
+
+(source_file
+  (impl_item
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (identifier)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (declaration_list
+      (type_item
+        (type_identifier)
+        (type_identifier))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (block))))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list))
+  (trait_item
+    (visibility_modifier)
+    (type_identifier)
+    (trait_bounds
+      (type_identifier)
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (declaration_list
+      (const_item
+        (identifier)
+        (type_identifier))
+      (function_signature_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self))
+          (parameter
+            (identifier)
+            (reference_type
+              (type_identifier))))
+        (type_identifier))))
+  (attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (identifier))))
+  (enum_item
+    (visibility_modifier)
+    (type_identifier)
+    (enum_variant_list
+      (enum_variant
+        (identifier))
+      (enum_variant
+        (identifier)
+        (integer_literal))
+      (enum_variant
+        (identifier)
+        (ordered_field_declaration_list
+          (type_identifier)
+          (visibility_modifier)
+          (type_identifier)))
+      (enum_variant
+        (identifier)
+        (field_declaration_list
+          (field_declaration
+            (field_identifier)
+            (type_identifier))))))
+  (struct_item
+    (type_identifier)
+    (ordered_field_declaration_list
+      (visibility_modifier)
+      (type_identifier)
+      (pin_modifier)
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)))))
+  (struct_item
+    (type_identifier))
+  (struct_item
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (pin_modifier)
+        (field_identifier)
+        (type_identifier))
+      (field_declaration
+        (field_identifier)
+        (type_identifier))))
+  (type_item
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (trait_bounds
+      (type_identifier))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))))
+
+============================================================
+Modules, uses and macros
+============================================================
+
+mod inner {
+    use std::io::{self, Errno};
+    pub use super::*;
+    use crate::a::{b as c, d::{e, f}, _};
+}
+mod outer;
+
+macro_rules! counters {
+    ($($name:ident: $integer:ty, $limit:literal;)*) => {$(
+        pub fn $name(count: $integer) -> $integer
+            requires { count < $limit }
+            ensures { result ≡ count + 1 }
+        { count + 1 }
+    )*};
+}
+
+counters! { next_small: u8, 255; }
+thread_local!(static A: u8 = 1);
+
+------------------------------------------------------------
+
+(source_file
+  (mod_item
+    (identifier)
+    (declaration_list
+      (use_declaration
+        (scoped_use_list
+          (scoped_identifier
+            (identifier)
+            (identifier))
+          (use_list
+            (self)
+            (identifier))))
+      (use_declaration
+        (visibility_modifier)
+        (use_wildcard
+          (super)))
+      (use_declaration
+        (scoped_use_list
+          (scoped_identifier
+            (crate)
+            (identifier))
+          (use_list
+            (use_as_clause
+              (identifier)
+              (identifier))
+            (scoped_use_list
+              (identifier)
+              (use_list
+                (identifier)
+                (identifier)))
+            (identifier))))))
+  (mod_item
+    (identifier))
+  (macro_definition
+    (identifier)
+    (token_tree
+      (token_tree
+        (metavariable)
+        (identifier)
+        (metavariable)
+        (identifier)
+        (metavariable)
+        (identifier)))
+    (token_tree
+      (token_tree
+        (identifier)
+        (identifier)
+        (metavariable)
+        (token_tree
+          (identifier)
+          (metavariable))
+        (metavariable)
+        (identifier)
+        (token_tree
+          (identifier)
+          (metavariable))
+        (identifier)
+        (token_tree
+          (identifier)
+          (identifier)
+          (integer_literal))
+        (token_tree
+          (identifier)
+          (integer_literal)))))
+  (macro_invocation_item
+    (identifier)
+    (identifier)
+    (identifier)
+    (integer_literal))
+  (macro_invocation_item
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (integer_literal)))

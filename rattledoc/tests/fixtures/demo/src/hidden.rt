@@ -1,0 +1,2 @@
+/// Reachable only through a re-export.
+pub fn helper() {}

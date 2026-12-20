@@ -1,0 +1,35 @@
+# Rattle and AnTT for Helix 25.07+. Merge into ~/.config/helix/languages.toml (see README.md).
+# Replace /path/to/RattleAddons in both grammar paths with your checkout: Helix needs absolute paths.
+
+[[language]]
+name = "rattle"
+scope = "source.rattle"
+injection-regex = "^(rattle|rt)$"
+file-types = ["rt"]
+roots = ["MODULE.bazel", "WORKSPACE"]
+comment-tokens = ["//", "///", "//!"]
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["rattle-lsp"]
+
+[[grammar]]
+name = "rattle"
+source = { path = "/path/to/RattleAddons/tree-sitter-rattle" }
+
+[[language]]
+name = "antt"
+scope = "source.antt"
+injection-regex = "^antt$"
+file-types = ["antt"]
+comment-tokens = "--"
+block-comment-tokens = { start = "{-", end = "-}" }
+indent = { tab-width = 2, unit = "  " }
+
+# Made by editors/prepare-grammars.sh: AnTT's upstream folder has no generated parser.
+[[grammar]]
+name = "antt"
+source = { path = "/path/to/RattleAddons/editors/build/tree-sitter-antt" }
+
+# rattle-lsp speaks LSP over stdio and has to be on $PATH (or give its full path here).
+[language-server.rattle-lsp]
+command = "rattle-lsp"

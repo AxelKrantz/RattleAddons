@@ -1,0 +1,89 @@
+============================================================
+Bounds in impl and dyn types
+============================================================
+
+fn a<'x>(_: &impl 'x) -> impl for<'a> First<'a> + for<'a, 'b> Second<'a, 'b> + Copy {}
+fn b(f: fn(&'static dyn for<'x> Takes<'x>), g: &(dyn Fn() + Send)) {}
+fn c() -> bool { below_zero as u128 <= count / 2 && (x as u128) < count }
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (lifetime_parameter
+        (lifetime)))
+    (parameters
+      (parameter
+        (reference_type
+          (abstract_type
+            (lifetime)))))
+    (bounded_type
+      (bounded_type
+        (abstract_type
+          (higher_ranked_trait_bound
+            (for_lifetimes
+              (lifetime))
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (lifetime)))))
+        (higher_ranked_trait_bound
+          (for_lifetimes
+            (lifetime)
+            (lifetime))
+          (generic_type
+            (type_identifier)
+            (type_arguments
+              (lifetime)
+              (lifetime)))))
+      (type_identifier))
+    (block))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (parameters
+            (reference_type
+              (lifetime)
+              (dynamic_type
+                (higher_ranked_trait_bound
+                  (for_lifetimes
+                    (lifetime))
+                  (generic_type
+                    (type_identifier)
+                    (type_arguments
+                      (lifetime)))))))))
+      (parameter
+        (identifier)
+        (reference_type
+          (tuple_type
+            (bounded_type
+              (dynamic_type
+                (function_type
+                  (type_identifier)
+                  (parameters)))
+              (type_identifier))))))
+    (block))
+  (function_item
+    (identifier)
+    (parameters)
+    (type_identifier)
+    (block
+      (binary_expression
+        (binary_expression
+          (type_cast_expression
+            (identifier)
+            (type_identifier))
+          (binary_expression
+            (identifier)
+            (integer_literal)))
+        (binary_expression
+          (parenthesized_expression
+            (type_cast_expression
+              (identifier)
+              (type_identifier)))
+          (identifier))))))

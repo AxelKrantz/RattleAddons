@@ -1,0 +1,4 @@
+//! A leaf, found at shapes/inner/leaf.rt.
+
+/// In the leaf.
+pub fn in_leaf() {}

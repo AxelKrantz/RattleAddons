@@ -1,0 +1,18 @@
+RattleAddons
+
+An unofficial community project. It is not affiliated with, endorsed by or sponsored by Anthropic.
+
+It includes files from Rattle (https://github.com/anthropics/rattle, commit 3237c14), licensed under
+the Apache License, Version 2.0 (see LICENSE):
+
+  vscode-rattle/syntaxes/antt.tmLanguage.json        unmodified copy
+  rattle-lsp/tests/fixtures/                         test fixtures copied from the Rattle sources
+  editors/helix/runtime/queries/antt/highlights.scm  modified: translated to Helix's capture names
+  editors/zed/languages/antt/highlights.scm          modified: translated to Zed's capture names
+
+Rattle's NOTICE reads:
+
+  Rattle
+  Copyright 2026 Anthropic PBC
+
+  This product includes software developed at Anthropic PBC.

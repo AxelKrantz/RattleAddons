@@ -1,0 +1,10 @@
+//! Shapes.
+
+mod deep;
+pub mod inner {
+    //! An inline module.
+    pub mod leaf;
+}
+
+/// A square.
+pub struct Square(pub u8);

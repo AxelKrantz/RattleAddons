@@ -1,0 +1,22 @@
+id = "rattle"
+name = "Rattle"
+version = "0.1.0"
+schema_version = 1
+authors = ["RattleAddons"]
+description = "Rattle and AnTT: tree-sitter colors, outline, brackets, and the rattle-lsp language server."
+
+# Zed fetches a grammar by git revision. ../prepare-grammars.sh --zed makes one-commit copies of
+# both grammars under ../build/git and writes their paths and revisions here.
+# The values below are placeholders. Don't commit the ones it writes: they are local to a machine.
+[grammars.rattle]
+repository = "file:///path/to/RattleAddons/editors/build/git/tree-sitter-rattle"
+rev = "0000000000000000000000000000000000000000"
+
+[grammars.antt]
+repository = "file:///path/to/RattleAddons/editors/build/git/tree-sitter-antt"
+rev = "0000000000000000000000000000000000000000"
+
+# Started by src/lib.rs, which finds `rattle-lsp` on $PATH. It speaks LSP over stdio.
+[language_servers.rattle-lsp]
+name = "rattle-lsp"
+languages = ["Rattle"]
